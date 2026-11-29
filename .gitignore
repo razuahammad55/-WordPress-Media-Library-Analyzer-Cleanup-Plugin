@@ -1,0 +1,9 @@
+# Development tooling (PHP-WASM linter etc.)
+.tools/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

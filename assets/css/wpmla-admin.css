@@ -1,0 +1,1089 @@
+/**
+ * WP Media Library Analyzer & Cleanup — admin styles
+ */
+
+:root {
+	--wpmla-primary: #2563eb;
+	--wpmla-primary-dark: #1d4ed8;
+	--wpmla-success: #16a34a;
+	--wpmla-warning: #d97706;
+	--wpmla-danger: #dc2626;
+	--wpmla-muted: #64748b;
+	--wpmla-border: #e2e8f0;
+	--wpmla-bg: #f8fafc;
+	--wpmla-surface: #ffffff;
+	--wpmla-radius: 10px;
+	--wpmla-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.wpmla-wrap {
+	--wpmla-primary: #2563eb;
+	margin-right: 20px;
+	max-width: 1400px;
+}
+
+.wpmla-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 23px;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.wpmla-version {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--wpmla-primary);
+	background: #eff6ff;
+	border: 1px solid #dbeafe;
+	border-radius: 999px;
+	padding: 2px 9px;
+	vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------------
+ * Scan bar
+ * ------------------------------------------------------------------- */
+
+.wpmla-scan-bar {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	background: var(--wpmla-surface);
+	border: 1px solid var(--wpmla-border);
+	border-left: 4px solid var(--wpmla-primary);
+	border-radius: var(--wpmla-radius);
+	box-shadow: var(--wpmla-shadow);
+	padding: 14px 18px;
+	margin: 16px 0 14px;
+}
+
+.wpmla-scan-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.wpmla-scan-statusline {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 8px;
+	font-size: 13px;
+	color: #334155;
+}
+
+.wpmla-stage {
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.wpmla-scan-counts {
+	color: var(--wpmla-muted);
+}
+
+.wpmla-scan-error {
+	color: var(--wpmla-danger);
+	font-weight: 600;
+}
+
+.wpmla-progress {
+	height: 8px;
+	background: #e2e8f0;
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.wpmla-progress-fill {
+	height: 100%;
+	width: 0;
+	background: linear-gradient(90deg, var(--wpmla-primary), #60a5fa);
+	border-radius: 999px;
+	transition: width 0.4s ease;
+}
+
+.wpmla-scan-bar[data-status="completed"] .wpmla-progress-fill {
+	background: var(--wpmla-success);
+}
+
+.wpmla-scan-bar[data-status="failed"] .wpmla-progress-fill,
+.wpmla-scan-bar[data-status="cancelled"] .wpmla-progress-fill {
+	background: var(--wpmla-warning);
+}
+
+.wpmla-scan-actions {
+	display: flex;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+/* Status badges */
+
+.wpmla-status-badge {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	border-radius: 999px;
+	padding: 3px 9px;
+	background: #f1f5f9;
+	color: #475569;
+	white-space: nowrap;
+}
+
+.wpmla-status-badge.status-running,
+.wpmla-status-badge.status-paused {
+	background: #eff6ff;
+	color: var(--wpmla-primary-dark);
+}
+
+.wpmla-status-badge.status-completed {
+	background: #f0fdf4;
+	color: #15803d;
+}
+
+.wpmla-status-badge.status-failed {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.wpmla-status-badge.status-cancelled {
+	background: #fffbeb;
+	color: #b45309;
+}
+
+/* ---------------------------------------------------------------------
+ * Tabs
+ * ------------------------------------------------------------------- */
+
+.wpmla-tabs {
+	margin-bottom: 0;
+}
+
+.wpmla-tabs .nav-tab {
+	text-decoration: none;
+}
+
+/* ---------------------------------------------------------------------
+ * Panels & cards
+ * ------------------------------------------------------------------- */
+
+.wpmla-panel {
+	background: var(--wpmla-surface);
+	border: 1px solid var(--wpmla-border);
+	border-top: none;
+	border-radius: 0 0 var(--wpmla-radius) var(--wpmla-radius);
+	padding: 22px;
+	min-height: 320px;
+}
+
+.wpmla-empty {
+	text-align: center;
+	color: var(--wpmla-muted);
+	padding: 60px 20px;
+	font-size: 14px;
+}
+
+.wpmla-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+	gap: 14px;
+	margin-bottom: 22px;
+}
+
+.wpmla-card {
+	background: var(--wpmla-bg);
+	border: 1px solid var(--wpmla-border);
+	border-radius: var(--wpmla-radius);
+	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	position: relative;
+}
+
+.wpmla-card-value {
+	font-size: 26px;
+	font-weight: 700;
+	color: #0f172a;
+	line-height: 1.2;
+}
+
+.wpmla-card-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #475569;
+}
+
+.wpmla-card-sub {
+	font-size: 12px;
+	color: var(--wpmla-muted);
+}
+
+.wpmla-card-link {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--wpmla-primary);
+	text-decoration: none;
+	position: absolute;
+	top: 14px;
+	right: 16px;
+}
+
+.wpmla-card-link:hover {
+	text-decoration: underline;
+}
+
+.wpmla-card-warn {
+	border-left: 4px solid var(--wpmla-warning);
+}
+
+.wpmla-card-warn .wpmla-card-value {
+	color: #b45309;
+}
+
+.wpmla-card-success {
+	border-left: 4px solid var(--wpmla-success);
+}
+
+.wpmla-card-success .wpmla-card-value {
+	color: #15803d;
+}
+
+.wpmla-info-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 16px;
+}
+
+.wpmla-info-box {
+	background: var(--wpmla-bg);
+	border: 1px solid var(--wpmla-border);
+	border-radius: var(--wpmla-radius);
+	padding: 18px 20px;
+}
+
+.wpmla-info-box h3 {
+	margin: 0 0 10px;
+	font-size: 14px;
+	color: #0f172a;
+}
+
+.wpmla-meta-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 13px;
+	color: #334155;
+}
+
+.wpmla-meta-list li {
+	padding: 3px 0;
+}
+
+.wpmla-steps {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 13px;
+	color: #334155;
+}
+
+.wpmla-steps li {
+	margin-bottom: 6px;
+}
+
+.wpmla-hint {
+	font-size: 12px;
+	color: var(--wpmla-muted);
+	margin: 10px 0 0;
+}
+
+.wpmla-recent-scans {
+	list-style: none;
+	margin: 0 0 10px;
+	padding: 0;
+	font-size: 13px;
+}
+
+.wpmla-recent-scans li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 5px 0;
+	border-bottom: 1px dashed var(--wpmla-border);
+}
+
+.wpmla-recent-time {
+	color: var(--wpmla-muted);
+	font-size: 12px;
+}
+
+.wpmla-notice {
+	border-radius: 6px;
+}
+
+/* ---------------------------------------------------------------------
+ * Filters
+ * ------------------------------------------------------------------- */
+
+.wpmla-filters {
+	background: var(--wpmla-bg);
+	border: 1px solid var(--wpmla-border);
+	border-radius: var(--wpmla-radius);
+	padding: 12px 14px;
+	margin-bottom: 14px;
+}
+
+.wpmla-filter-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.wpmla-filter-row input[type="search"] {
+	min-width: 230px;
+}
+
+.wpmla-filter-row select,
+.wpmla-filter-row input[type="number"] {
+	max-width: none;
+}
+
+.wpmla-inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: #475569;
+}
+
+.wpmla-inline input {
+	width: 70px;
+}
+
+.wpmla-checkbox-inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 12px;
+	color: #475569;
+}
+
+/* ---------------------------------------------------------------------
+ * Data table
+ * ------------------------------------------------------------------- */
+
+.wpmla-table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--wpmla-border);
+	border-radius: var(--wpmla-radius);
+	background: var(--wpmla-surface);
+}
+
+.wpmla-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	margin: 0;
+}
+
+.wpmla-table th {
+	background: #f8fafc;
+	color: #475569;
+	font-weight: 600;
+	text-align: left;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--wpmla-border);
+	white-space: nowrap;
+	position: sticky;
+	top: 0;
+	z-index: 1;
+}
+
+.wpmla-table td {
+	padding: 9px 12px;
+	border-bottom: 1px solid #f1f5f9;
+	vertical-align: middle;
+	color: #1e293b;
+}
+
+.wpmla-table tbody tr:hover {
+	background: #f8fafc;
+}
+
+.wpmla-table tbody tr.wpmla-row-deleted {
+	opacity: 0.55;
+}
+
+.wpmla-table tbody tr.wpmla-row-excluded td.col-name .wpmla-file-name::after {
+	content: " · excluded";
+	color: var(--wpmla-muted);
+	font-weight: 400;
+	font-size: 11px;
+}
+
+.col-check {
+	width: 34px;
+}
+
+.col-thumb {
+	width: 58px;
+}
+
+.col-size {
+	width: 90px;
+}
+
+.col-dims {
+	width: 110px;
+}
+
+.col-status {
+	width: 130px;
+}
+
+.col-confidence {
+	width: 100px;
+}
+
+.wpmla-thumb {
+	width: 44px;
+	height: 44px;
+	object-fit: cover;
+	border-radius: 6px;
+	border: 1px solid var(--wpmla-border);
+	background: #f1f5f9;
+	display: block;
+}
+
+.wpmla-thumb-placeholder {
+	width: 44px;
+	height: 44px;
+	border-radius: 6px;
+	border: 1px solid var(--wpmla-border);
+	background: linear-gradient(135deg, #e2e8f0, #f8fafc);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #94a3b8;
+	font-size: 16px;
+}
+
+.wpmla-file-name {
+	font-weight: 600;
+	color: #0f172a;
+	word-break: break-all;
+}
+
+.wpmla-file-path {
+	display: block;
+	font-size: 11px;
+	color: var(--wpmla-muted);
+	word-break: break-all;
+	font-family: Menlo, Consolas, monospace;
+}
+
+.wpmla-badge {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 600;
+	border-radius: 4px;
+	padding: 2px 7px;
+	white-space: nowrap;
+}
+
+.wpmla-badge-type-image {
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+
+.wpmla-badge-type-video,
+.wpmla-badge-type-audio {
+	background: #f5f3ff;
+	color: #6d28d9;
+}
+
+.wpmla-badge-type-document {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+.wpmla-badge-lib {
+	background: #f0fdf4;
+	color: #15803d;
+}
+
+.wpmla-badge-nolib {
+	background: #fff7ed;
+	color: #c2410c;
+}
+
+.wpmla-badge-oversized {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.wpmla-status-chip {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	border-radius: 999px;
+	padding: 3px 9px;
+	white-space: nowrap;
+}
+
+.wpmla-status-chip.st-used {
+	background: #f0fdf4;
+	color: #15803d;
+}
+
+.wpmla-status-chip.st-unused {
+	background: #fffbeb;
+	color: #b45309;
+}
+
+.wpmla-status-chip.st-orphan {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.wpmla-status-chip.st-missing {
+	background: #fdf2f8;
+	color: #be185d;
+}
+
+.wpmla-status-chip.st-excluded {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+.wpmla-status-chip.st-pending {
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+
+.wpmla-conf {
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.wpmla-conf.c-high {
+	color: #15803d;
+}
+
+.wpmla-conf.c-medium {
+	color: #b45309;
+}
+
+.wpmla-conf.c-low {
+	color: #b91c1c;
+}
+
+.wpmla-conf.c-none {
+	color: #94a3b8;
+}
+
+.wpmla-rec {
+	font-size: 12px;
+	color: #334155;
+}
+
+.wpmla-reasons {
+	display: block;
+	font-size: 11px;
+	color: var(--wpmla-muted);
+	margin-top: 2px;
+	max-width: 340px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wpmla-row-actions {
+	display: flex;
+	gap: 5px;
+	white-space: nowrap;
+}
+
+.wpmla-row-actions .button {
+	height: auto;
+	line-height: 1.4;
+	padding: 2px 8px;
+	font-size: 12px;
+}
+
+.wpmla-btn-danger {
+	color: var(--wpmla-danger) !important;
+	border-color: #fecaca !important;
+}
+
+.wpmla-btn-danger:hover {
+	background: #fef2f2 !important;
+	border-color: var(--wpmla-danger) !important;
+}
+
+.wpmla-loading-row td,
+.wpmla-empty-row td {
+	text-align: center;
+	color: var(--wpmla-muted);
+	padding: 34px !important;
+}
+
+/* ---------------------------------------------------------------------
+ * Footer / bulk / pagination
+ * ------------------------------------------------------------------- */
+
+.wpmla-table-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.wpmla-bulk-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #f8fafc;
+	border: 1px solid var(--wpmla-border);
+	border-radius: 8px;
+	padding: 8px 12px;
+	font-size: 13px;
+}
+
+.wpmla-bulk-note {
+	font-size: 11px;
+	color: var(--wpmla-muted);
+	max-width: 380px;
+}
+
+.wpmla-pagination {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+}
+
+.wpmla-pagination .page-numbers {
+	min-width: 30px;
+	text-align: center;
+}
+
+.wpmla-table-summary {
+	font-size: 12px;
+	color: var(--wpmla-muted);
+	margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------------
+ * History
+ * ------------------------------------------------------------------- */
+
+.wpmla-history-table td,
+.wpmla-history-table th {
+	font-size: 12px;
+}
+
+.wpmla-status-failed tr {
+	background: #fffafa;
+}
+
+/* ---------------------------------------------------------------------
+ * Settings
+ * ------------------------------------------------------------------- */
+
+.wpmla-settings {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+	gap: 30px;
+	align-items: start;
+}
+
+.wpmla-settings form {
+	margin: 0;
+}
+
+.wpmla-settings-title {
+	margin: 24px 0 4px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--wpmla-border);
+	font-size: 15px;
+	color: #0f172a;
+}
+
+.wpmla-settings form .wpmla-settings-title:first-of-type {
+	margin-top: 0;
+}
+
+.wpmla-type-option {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 18px;
+	font-size: 13px;
+}
+
+.wpmla-type-option code {
+	color: var(--wpmla-muted);
+	font-size: 11px;
+}
+
+.wpmla-settings-side {
+	background: var(--wpmla-bg);
+	border: 1px solid var(--wpmla-border);
+	border-radius: var(--wpmla-radius);
+	padding: 18px 20px;
+}
+
+.wpmla-exclusion-list {
+	max-height: 220px;
+	overflow: auto;
+	margin: 8px 0;
+	padding-left: 18px;
+	font-size: 12px;
+}
+
+.wpmla-exclusion-list li {
+	margin-bottom: 4px;
+	word-break: break-all;
+}
+
+.wpmla-guarantees {
+	margin: 8px 0 0;
+	padding-left: 18px;
+	font-size: 13px;
+	color: #334155;
+}
+
+.wpmla-guarantees li {
+	margin-bottom: 6px;
+}
+
+/* ---------------------------------------------------------------------
+ * Modals
+ * ------------------------------------------------------------------- */
+
+.wpmla-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 100000;
+	padding: 24px;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.18s ease;
+}
+
+.wpmla-modal-overlay.wpmla-open {
+	opacity: 1;
+	visibility: visible;
+}
+
+.wpmla-modal {
+	background: var(--wpmla-surface);
+	border-radius: 12px;
+	width: 100%;
+	max-width: 720px;
+	max-height: 86vh;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+	transform: translateY(8px);
+	transition: transform 0.18s ease;
+}
+
+.wpmla-modal-overlay.wpmla-open .wpmla-modal {
+	transform: translateY(0);
+}
+
+.wpmla-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 22px;
+	border-bottom: 1px solid var(--wpmla-border);
+}
+
+.wpmla-modal-head h2 {
+	margin: 0;
+	font-size: 16px;
+	color: #0f172a;
+}
+
+.wpmla-modal-close {
+	border: none;
+	background: transparent;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	color: #64748b;
+	padding: 0 4px;
+}
+
+.wpmla-modal-close:hover {
+	color: #0f172a;
+}
+
+.wpmla-modal-body {
+	padding: 18px 22px;
+	overflow-y: auto;
+	font-size: 13px;
+	color: #334155;
+}
+
+.wpmla-modal-foot {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	padding: 14px 22px;
+	border-top: 1px solid var(--wpmla-border);
+	background: #f8fafc;
+	border-radius: 0 0 12px 12px;
+}
+
+.wpmla-modal-foot .wpmla-modal-foot-left {
+	margin-right: auto;
+	font-size: 13px;
+	font-weight: 600;
+	color: #0f172a;
+}
+
+.wpmla-delete-list {
+	list-style: none;
+	margin: 10px 0;
+	padding: 0;
+	max-height: 240px;
+	overflow-y: auto;
+	border: 1px solid var(--wpmla-border);
+	border-radius: 8px;
+}
+
+.wpmla-delete-list li {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: 12px;
+}
+
+.wpmla-delete-list li:last-child {
+	border-bottom: none;
+}
+
+.wpmla-delete-list .file-main {
+	word-break: break-all;
+}
+
+.wpmla-delete-list .file-sub {
+	display: block;
+	color: var(--wpmla-muted);
+	font-size: 11px;
+}
+
+.wpmla-blocked-list {
+	list-style: none;
+	margin: 8px 0;
+	padding: 0;
+}
+
+.wpmla-blocked-list li {
+	padding: 6px 10px;
+	background: #fef2f2;
+	border-left: 3px solid var(--wpmla-danger);
+	border-radius: 4px;
+	margin-bottom: 6px;
+	font-size: 12px;
+	color: #991b1b;
+}
+
+.wpmla-warning-list {
+	list-style: none;
+	margin: 8px 0;
+	padding: 0;
+}
+
+.wpmla-warning-list li {
+	padding: 6px 10px;
+	background: #fffbeb;
+	border-left: 3px solid var(--wpmla-warning);
+	border-radius: 4px;
+	margin-bottom: 6px;
+	font-size: 12px;
+	color: #92400e;
+}
+
+.wpmla-modal-section-title {
+	font-weight: 700;
+	font-size: 13px;
+	margin: 14px 0 6px;
+	color: #0f172a;
+}
+
+.wpmla-confirm-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-top: 12px;
+	font-size: 13px;
+}
+
+.wpmla-danger-note {
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	color: #991b1b;
+	border-radius: 8px;
+	padding: 10px 12px;
+	font-size: 12px;
+	margin-bottom: 12px;
+}
+
+/* Details modal */
+
+.wpmla-detail-grid {
+	display: grid;
+	grid-template-columns: 150px 1fr;
+	gap: 6px 14px;
+	font-size: 13px;
+	margin-bottom: 14px;
+}
+
+.wpmla-detail-grid dt {
+	color: var(--wpmla-muted);
+	font-weight: 600;
+}
+
+.wpmla-detail-grid dd {
+	margin: 0;
+	word-break: break-all;
+	color: #0f172a;
+}
+
+.wpmla-check-list {
+	list-style: none;
+	margin: 6px 0;
+	padding: 0;
+	font-size: 12px;
+}
+
+.wpmla-check-list li {
+	padding: 5px 0;
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.wpmla-check-list .check-yes {
+	color: var(--wpmla-success);
+	font-weight: 700;
+}
+
+.wpmla-check-list .check-no {
+	color: var(--wpmla-warning);
+	font-weight: 700;
+}
+
+.wpmla-reason-list {
+	margin: 6px 0;
+	padding-left: 18px;
+	font-size: 12px;
+}
+
+.wpmla-reason-list li {
+	margin-bottom: 4px;
+}
+
+.wpmla-detail-preview {
+	max-width: 240px;
+	max-height: 160px;
+	border-radius: 8px;
+	border: 1px solid var(--wpmla-border);
+	margin-bottom: 14px;
+	display: block;
+}
+
+/* ---------------------------------------------------------------------
+ * Toasts
+ * ------------------------------------------------------------------- */
+
+.wpmla-toasts {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	z-index: 100001;
+}
+
+.wpmla-toast {
+	background: #0f172a;
+	color: #fff;
+	border-radius: 8px;
+	padding: 11px 16px;
+	font-size: 13px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+	max-width: 380px;
+	opacity: 0;
+	transform: translateY(6px);
+	animation: wpmla-toast-in 0.2s ease forwards;
+}
+
+.wpmla-toast.is-success {
+	background: #14532d;
+}
+
+.wpmla-toast.is-error {
+	background: #7f1d1d;
+}
+
+@keyframes wpmla-toast-in {
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Responsive
+ * ------------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+	.wpmla-settings {
+		grid-template-columns: 1fr;
+	}
+
+	.wpmla-scan-bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.wpmla-scan-actions {
+		justify-content: flex-end;
+	}
+}
+
+@media (max-width: 782px) {
+	.wpmla-wrap {
+		margin-right: 10px;
+	}
+
+	.wpmla-cards {
+		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	}
+
+	.wpmla-reasons {
+		display: none;
+	}
+}
