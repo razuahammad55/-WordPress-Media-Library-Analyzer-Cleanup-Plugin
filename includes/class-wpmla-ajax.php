@@ -522,11 +522,15 @@ class WPMLA_Ajax {
 		$result = WPMLA_Cleanup::instance()->execute( $ids, $backup, $confirmed );
 
 		foreach ( $result['results'] as &$entry ) {
-			if ( empty( $entry['success'] ) && ! empty( $entry['blockers'] ) ) {
-				foreach ( $entry['blockers'] as &$blocker ) {
-					$blocker['text'] = WPMLA_Text::blocker( $blocker['code'], $blocker['params'] );
+			if ( empty( $entry['success'] ) ) {
+				if ( ! empty( $entry['blockers'] ) ) {
+					foreach ( $entry['blockers'] as &$blocker ) {
+						$blocker['text'] = WPMLA_Text::blocker( $blocker['code'], $blocker['params'] );
+					}
+					unset( $blocker );
+				} elseif ( empty( $entry['message'] ) && ! empty( $entry['error'] ) ) {
+					$entry['message'] = WPMLA_Text::blocker( $entry['error'] );
 				}
-				unset( $blocker );
 			}
 		}
 		unset( $entry );
@@ -584,7 +588,7 @@ class WPMLA_Ajax {
 			'excluded'       => (bool) $item->excluded,
 			'deleted'        => (bool) $item->deleted,
 			'mtime'          => (int) $item->mtime,
-			'deletable'      => WPMLA_Paths::is_deletable_path( $item->rel_path ),
+			'deletable'      => WPMLA_Paths::is_removable_path( $item->rel_path ),
 		);
 	}
 

@@ -97,7 +97,13 @@ class WPMLA_Safety {
 		}
 
 		if ( 'used' === $status ) {
-			$blockers[] = array( 'code' => 'status_used', 'params' => array() );
+			// Full delete power with a warning: the admin explicitly confirms
+			// deleting an in-use file (frontend risk is spelled out in UI).
+			$needs_confirm = true;
+			$warnings[]    = array( 'code' => 'status_used', 'params' => array() );
+			if ( ! $item->is_derivative && $item->in_library ) {
+				$type = 'attachment';
+			}
 		} elseif ( 'pending' === $status || 'excluded' === $status ) {
 			$blockers[] = array( 'code' => 'status_pending', 'params' => array() );
 		} elseif ( 'missing' === $status ) {
@@ -105,8 +111,10 @@ class WPMLA_Safety {
 			$needs_confirm = true; // Only removes the DB record; the file is already gone.
 		} else {
 			// unused | orphan.
-			if ( ! WPMLA_Paths::is_deletable_path( $item->rel_path ) ) {
-				$blockers[] = array( 'code' => 'not_deletable', 'params' => array() );
+			// Hard security block only: path must resolve inside wp-content
+			// and never be the plugin's own backup folder.
+			if ( ! WPMLA_Paths::is_removable_path( $item->rel_path ) ) {
+				$blockers[] = array( 'code' => 'unsafe_path', 'params' => array() );
 			}
 
 			$abs = WPMLA_Paths::absolute_path( $item->rel_path );
@@ -120,31 +128,49 @@ class WPMLA_Safety {
 				$type = 'attachment';
 			}
 
-			if ( 'high' !== $item->confidence ) {
-				if ( 'medium' === $item->confidence && ! $blockers ) {
-					$needs_confirm = true;
-					$warnings[]    = array( 'code' => 'medium_confidence', 'params' => array() );
-				} else {
-					$blockers[] = array( 'code' => 'low_confidence', 'params' => array() );
-				}
+			// Theme/plugin/backup-adjacent locations: warn + confirm, never
+			// hard-block — the plugin has full permission to delete.
+			if ( ! WPMLA_Paths::is_deletable_path( $item->rel_path ) ) {
+				$needs_confirm = true;
+				$warnings[]    = array( 'code' => 'not_deletable', 'params' => array() );
 			}
 
-			// Fresh references (executed now, not from the cached scan).
+			if ( 'high' !== $item->confidence ) {
+				$needs_confirm = true;
+				$warnings[]    = array(
+					'code'   => 'medium' === $item->confidence ? 'medium_confidence' : 'low_confidence',
+					'params' => array(),
+				);
+			}
+
+			// Fresh references (executed now, not from the cached scan):
+			// surfaced as a warning with the exact source — confirm to proceed.
 			$fresh = $this->fresh_reference_check( $item );
 			foreach ( $fresh as $hit ) {
-				$blockers[] = array(
+				$needs_confirm = true;
+				$warnings[]    = array(
 					'code'   => 'fresh_refs',
 					'params' => array( 'source' => $hit ),
 				);
 			}
 		}
 
-		// Scan-cached references (theme files etc.) also block deletion.
+		// Deleting a large file: show an informational warning.
+		if ( $item->is_oversized && 'record' !== $type && ! $blockers ) {
+			$warnings[] = array(
+				'code'   => 'large_file',
+				'params' => array( 'size' => WPMLA_Paths::format_size( (int) $item->file_size ) ),
+			);
+		}
+
+		// Scan-cached references (theme files etc.): warn + confirm instead
+		// of blocking — the source is shown so the admin can judge.
 		if ( ! $blockers ) {
 			$refs = $store->refs_for_file( $item->scan_id, $item->file_name );
 			if ( $refs ) {
-				$first = $refs[0];
-				$blockers[] = array(
+				$first        = $refs[0];
+				$needs_confirm = true;
+				$warnings[]   = array(
 					'code'   => 'cached_refs',
 					'params' => array( 'source' => isset( $first['ref_source'] ) ? $first['ref_source'] : '' ),
 				);
@@ -231,7 +257,7 @@ class WPMLA_Safety {
 			foreach ( WPMLA_Paths::find_siblings( $dir, $item->file_name, '.' . strtolower( $ext ) ) as $sibling ) {
 				$sibling_rel = ( '' === $dir ) ? $sibling : $dir . '/' . $sibling;
 
-				if ( ! WPMLA_Paths::is_deletable_path( $sibling_rel ) ) {
+				if ( ! WPMLA_Paths::is_removable_path( $sibling_rel ) ) {
 					continue;
 				}
 
