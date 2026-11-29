@@ -4,7 +4,7 @@ Tags: media library, cleanup, unused images, oversized images, optimization
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,11 @@ Files inside `themes/`, `plugins/` and `mu-plugins/` are intentionally protected
 Lower the batch size in Settings, exclude directories you don't care about, and keep the browser tab open while the progress bar runs. Scans resume automatically if you leave and come back.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: renamed the scan cursor database column — "cursor" is a MySQL reserved keyword and made the activation CREATE TABLE statement fail (the "unexpected output during activation" notice).
+* Fix: activation now buffers its output so WordPress can never report stray characters; any captured output or DB error goes to the debug log.
+* Improvement: missing tables are created automatically after plugin updates (self-heals installs affected by the failed activation).
 
 = 1.0.0 =
 * Initial release.

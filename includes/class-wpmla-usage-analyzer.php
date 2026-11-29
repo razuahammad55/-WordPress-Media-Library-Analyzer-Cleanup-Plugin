@@ -631,7 +631,7 @@ class WPMLA_Usage_Analyzer {
 	 * @return array
 	 */
 	private function decode_cursor( $scan, $fallback ) {
-		$decoded = json_decode( (string) $scan->cursor, true );
+		$decoded = json_decode( (string) $scan->scan_cursor, true );
 		return is_array( $decoded ) ? array_merge( $fallback, $decoded ) : $fallback;
 	}
 }
