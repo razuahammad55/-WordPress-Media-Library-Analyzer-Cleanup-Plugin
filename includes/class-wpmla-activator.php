@@ -12,23 +12,55 @@ defined( 'ABSPATH' ) || exit;
  */
 class WPMLA_Activator {
 
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.0.1';
 
 	/**
 	 * Runs on plugin activation.
 	 *
+	 * Output buffering guarantees WordPress never sees "unexpected output"
+	 * during activation; anything captured is sent to the debug log instead.
+	 *
 	 * @return void
 	 */
 	public static function activate() {
-		self::create_tables();
+		global $wpdb;
 
-		if ( false === get_option( WPMLA_Settings::OPTION ) ) {
-			add_option( WPMLA_Settings::OPTION, WPMLA_Settings::defaults() );
+		ob_start();
+
+		try {
+			self::create_tables();
+
+			if ( false === get_option( WPMLA_Settings::OPTION ) ) {
+				add_option( WPMLA_Settings::OPTION, WPMLA_Settings::defaults() );
+			}
+
+			add_option( 'wpmla_db_version', self::DB_VERSION );
+
+			WPMLA_Settings::instance()->maybe_schedule_cron();
+		} catch ( Throwable $e ) {
+			ob_end_clean();
+			throw $e;
 		}
 
-		add_option( 'wpmla_db_version', self::DB_VERSION );
+		$output = ob_get_clean();
+		if ( '' !== $output ) {
+			error_log( '[WPMLA] Output during activation: ' . $output ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+		if ( ! empty( $wpdb->last_error ) ) {
+			error_log( '[WPMLA] Database error during activation: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+	}
 
-		WPMLA_Settings::instance()->maybe_schedule_cron();
+	/**
+	 * Creates missing tables after a plugin update (activation does not run
+	 * on update, and a previously failed activation must self-heal).
+	 *
+	 * @return void
+	 */
+	public static function maybe_upgrade() {
+		if ( self::DB_VERSION !== get_option( 'wpmla_db_version' ) ) {
+			self::create_tables();
+		}
 	}
 
 	/**
@@ -63,7 +95,7 @@ class WPMLA_Activator {
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			status VARCHAR(20) NOT NULL DEFAULT 'running',
 			stage VARCHAR(40) NOT NULL DEFAULT 'pending',
-			cursor LONGTEXT NULL,
+			scan_cursor LONGTEXT NULL,
 			stats LONGTEXT NULL,
 			files_scanned BIGINT UNSIGNED NOT NULL DEFAULT 0,
 			media_scanned BIGINT UNSIGNED NOT NULL DEFAULT 0,

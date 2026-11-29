@@ -58,6 +58,10 @@ Commonly because it was uploaded in the last few days, is a generated thumbnail,
 
 ## Changelog
 
+### 1.0.1
+- Fix: renamed the scan `cursor` DB column — `CURSOR` is a MySQL reserved keyword, so the activation `CREATE TABLE` statement failed and WordPress reported it as "unexpected output during activation".
+- Fix: activation output is now buffered (logged, never shown), and missing tables are created automatically after plugin updates.
+
 ### 1.0.0
 - Initial release: oversized + unused media analysis, 7-tab admin UI, AJAX batch scanning with pause/resume/cancel, confidence-rated cleanup with backups, CSV export, WP-Cron scheduling.
 

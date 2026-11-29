@@ -79,7 +79,7 @@ class WPMLA_Store {
 			array(
 				'status'       => 'running',
 				'stage'        => 'index_attachments',
-				'cursor'       => '',
+				'scan_cursor'  => '',
 				'stats'        => wp_json_encode( array() ),
 				'trigger_type' => in_array( $trigger, array( 'manual', 'auto' ), true ) ? $trigger : 'manual',
 				'started_at'   => $now,
@@ -190,14 +190,14 @@ class WPMLA_Store {
 			return;
 		}
 
-		$allowed = array( 'status', 'stage', 'cursor', 'stats', 'files_scanned', 'media_scanned', 'oversized_count', 'unused_count', 'orphan_count', 'missing_count', 'used_count', 'recoverable_bytes', 'duration_ms', 'trigger_type', 'error_message', 'updated_at', 'finished_at' );
+		$allowed = array( 'status', 'stage', 'scan_cursor', 'stats', 'files_scanned', 'media_scanned', 'oversized_count', 'unused_count', 'orphan_count', 'missing_count', 'used_count', 'recoverable_bytes', 'duration_ms', 'trigger_type', 'error_message', 'updated_at', 'finished_at' );
 		$data    = array_intersect_key( $data, array_flip( $allowed ) );
 
 		if ( isset( $data['stats'] ) && is_array( $data['stats'] ) ) {
 			$data['stats'] = wp_json_encode( $data['stats'] );
 		}
-		if ( isset( $data['cursor'] ) && is_array( $data['cursor'] ) ) {
-			$data['cursor'] = wp_json_encode( $data['cursor'] );
+		if ( isset( $data['scan_cursor'] ) && is_array( $data['scan_cursor'] ) ) {
+			$data['scan_cursor'] = wp_json_encode( $data['scan_cursor'] );
 		}
 
 		$data['updated_at'] = current_time( 'mysql' );

@@ -175,8 +175,8 @@ class WPMLA_Scan_Runner {
 		if ( $done && 'finalize' !== $stage ) {
 			$next = self::next_stage( $stage );
 			if ( $next ) {
-				$update['stage']  = $next;
-				$update['cursor'] = wp_json_encode( self::fresh_cursor( $next ) );
+				$update['stage']        = $next;
+				$update['scan_cursor']  = wp_json_encode( self::fresh_cursor( $next ) );
 
 				$flag_map = array(
 					'counting'       => 'count_done',
@@ -198,7 +198,7 @@ class WPMLA_Scan_Runner {
 			// finalize handler already marked the scan completed.
 			return self::state();
 		} else {
-			$update['cursor'] = wp_json_encode( isset( $result['cursor'] ) ? $result['cursor'] : array() );
+			$update['scan_cursor'] = wp_json_encode( isset( $result['cursor'] ) ? $result['cursor'] : array() );
 		}
 
 		$store->update_scan( $scan->id, $update );
@@ -495,7 +495,7 @@ class WPMLA_Scan_Runner {
 	 */
 	private static function index_batch( $scan, $stats ) {
 		$store = WPMLA_Store::instance();
-		$cursor = json_decode( (string) $scan->cursor, true );
+		$cursor = json_decode( (string) $scan->scan_cursor, true );
 		if ( ! is_array( $cursor ) ) {
 			$cursor = array( 'after' => 0 );
 		}

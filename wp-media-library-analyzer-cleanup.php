@@ -3,7 +3,7 @@
  * Plugin Name:       WP Media Library Analyzer & Cleanup
  * Plugin URI:        https://github.com/razuahammad55/-WordPress-Media-Library-Analyzer-Cleanup-Plugin
  * Description:       Scans the whole wp-content directory to find oversized images, unused media, orphaned files and missing attachments — with a safe, verified cleanup workflow.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            razuahammad55
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPMLA_VERSION', '1.0.0' );
+define( 'WPMLA_VERSION', '1.0.1' );
 define( 'WPMLA_PLUGIN_FILE', __FILE__ );
 define( 'WPMLA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPMLA_URL', plugin_dir_url( __FILE__ ) );
@@ -70,6 +70,9 @@ register_deactivation_hook( __FILE__, array( 'WPMLA_Activator', 'deactivate' ) )
  * @return void
  */
 function wpmla_bootstrap() {
+	// Create/upgrade tables when needed (activation does not run on update).
+	WPMLA_Activator::maybe_upgrade();
+
 	WPMLA_Settings::instance()->register();
 
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
