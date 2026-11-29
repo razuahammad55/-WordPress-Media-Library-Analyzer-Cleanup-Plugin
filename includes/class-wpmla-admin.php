@@ -832,7 +832,7 @@ class WPMLA_Admin {
 						<td>
 							<label>
 								<input type="checkbox" name="wpmla_settings[scan_plugins]" value="1" <?php checked( ! empty( $s['scan_plugins'] ) ); ?> />
-								<?php esc_html_e( 'Also search plugin files for image references (slower on large sites)', 'wpmla' ); ?>
+								<?php esc_html_e( 'Also scan plugin directories for media files and image references (much slower — off by default for fast scans)', 'wpmla' ); ?>
 							</label>
 						</td>
 					</tr>

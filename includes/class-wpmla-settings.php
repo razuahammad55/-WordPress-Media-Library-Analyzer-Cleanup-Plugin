@@ -55,13 +55,14 @@ class WPMLA_Settings {
 			'check_display'     => 0,
 			'content_width'     => 720,
 
-			// What to scan.
-			'file_types'        => array( 'images', 'video', 'audio', 'documents' ),
-			'exclude_dirs'      => "cache\nwpmla-backups\nupgrade",
+			// What to scan. Default: images only (jpg/png/…) for a fast scan
+			// of the Media Library + wp-content; more types can be enabled.
+			'file_types'        => array( 'images' ),
+			'exclude_dirs'      => "cache\nwpmla-backups\nupgrade\nnode_modules\nlanguages",
 			'scan_plugins'      => 0,
 
-			// Engine.
-			'batch_size'        => 200,
+			// Engine. Larger batches = fewer round trips = faster scans.
+			'batch_size'        => 500,
 
 			// Cleanup safety.
 			'bulk_confidence'   => 'high',

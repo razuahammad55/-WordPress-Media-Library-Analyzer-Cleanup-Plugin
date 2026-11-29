@@ -207,10 +207,33 @@ class WPMLA_Paths {
 	}
 
 	/**
-	 * Whether a file may be deleted by the plugin.
+	 * Security-only removal check: the path resolves inside wp-content and
+	 * is not the plugin's own backup folder. Theme/plugin locations are
+	 * allowed here — they only lower the confidence rating (the admin can
+	 * still delete them after an explicit confirmation).
 	 *
-	 * Files must resolve inside wp-content and must never live in a theme,
-	 * a plugin directory (incl. mu-plugins) or the plugin backup folder.
+	 * @param string $rel_path Path relative to wp-content.
+	 * @return bool
+	 */
+	public static function is_removable_path( $rel_path ) {
+		if ( ! self::resolves_inside_content( $rel_path ) ) {
+			return false;
+		}
+
+		$normalized = strtolower( str_replace( '\\', '/', trim( $rel_path, '/' ) ) );
+		if ( 0 === strpos( $normalized, 'uploads/wpmla-backups' ) ) {
+			return false;
+		}
+		if ( false !== strpos( '/' . $normalized . '/', '/wpmla-backups/' ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether a file lives in a standard, high-confidence location
+	 * (i.e. not a theme, plugin directory or the backup folder).
 	 *
 	 * @param string $rel_path Path relative to wp-content.
 	 * @return bool

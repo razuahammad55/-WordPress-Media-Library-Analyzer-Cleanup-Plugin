@@ -4,13 +4,16 @@ A production-ready WordPress plugin that scans `wp-content` for **oversized imag
 
 ## Features
 
+- **Fast by default** — scans only media files (JPG, PNG, WebP, GIF, AVIF, SVG, …) across the Media Library and `wp-content`, with plugin directories skipped (opt-in), generous batch sizes, and excluded-directory defaults (`cache`, `wpmla-backups`, `upgrade`, `node_modules`, `languages`). A full scan finishes in a few progress steps on typical sites.
 - **Oversized image detection** — JPG, PNG, WebP, GIF, AVIF, SVG (plus BMP/ICO/TIFF) with configurable size (KB) and pixel-dimension thresholds, including a display-need heuristic (content width vs. natural dimensions, scaled originals).
 - **Unused media detection** across multiple reference sources:
   - **Database**: post content, Gutenberg blocks (`ids="…"`), Elementor data, WooCommerce galleries, post meta (featured images, `_product_image_gallery`, custom fields), widgets, and options (site icon, custom logo URLs).
   - **Filesystem**: unregistered files, orphaned files outside the uploads tree, missing files (registered attachments whose files are gone).
   - **Theme/CSS**: image URLs referenced from theme stylesheets and theme files.
 - **Confidence levels** — every finding is classified High / Medium / Low with human-readable reasons. Only **High-confidence** items are eligible for one-click bulk delete; Medium/Low require individual review.
-- **Safe deletion** — backup-before-delete (with manifest), confirmation dialogs, per-item blockers (fresh-reference re-check right before deleting), path traversal protection, and a live **recoverable space** display.
+- **Full delete permission, sensible warnings** — unused images are one-click; used, large, low-confidence and theme/plugin files show an explicit warning (including the exact reference source) and require a per-item confirmation, but are never permanently blocked. Only genuinely unsafe paths (outside `wp-content`, backup folders) cannot be deleted.
+- **Frontend stays intact** — normal cleanup only ever touches unused files: every candidate is re-checked against live posts/options moments before deletion, references are listed in the dialog, and a backup is taken first — so no used image can disappear by accident.
+- **Safe deletion** — backup-before-delete (with manifest), confirmation dialogs, fresh-reference re-check right before deleting, path traversal protection, and a live **recoverable space** display.
 - **Correct cleanup semantics** — registered attachments are removed with `wp_delete_attachment()`; unregistered files go through validated filesystem operations. Generated thumbnails are removed together with their base file.
 - **AJAX batch scanning** — chunked, resumable scanning with progress bar, **pause / resume / cancel**, configurable batch size, duplicate-scan protection, per-file rescan, and optional WP-Cron scheduling.
 - **7 admin tabs** — Overview, Oversized, Unused, Orphaned, Missing, Scan History, and Settings — with search, filters, sorting, pagination, thumbnails, CSV export (with BOM), and a scan summary report.

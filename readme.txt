@@ -84,6 +84,8 @@ Lower the batch size in Settings, exclude directories you don't care about, and 
 * Fix: renamed the scan cursor database column — "cursor" is a MySQL reserved keyword and made the activation CREATE TABLE statement fail (the "unexpected output during activation" notice).
 * Fix: activation now buffers its output so WordPress can never report stray characters; any captured output or DB error goes to the debug log.
 * Improvement: missing tables are created automatically after plugin updates (self-heals installs affected by the failed activation).
+* Fast scan by default: images only (jpg/png/webp/…), plugin directories skipped (opt-in), larger scan batches, and extra excluded directories (node_modules, languages).
+* Full delete permission with warnings: used, large, low-confidence and theme/plugin files are no longer hard-blocked — they show an explicit warning with the exact reference source and require a per-item confirmation instead. Only unsafe paths (outside wp-content / backups) remain impossible to delete. Unused images stay one-click, so the frontend is never affected by a normal cleanup.
 
 = 1.0.0 =
 * Initial release.

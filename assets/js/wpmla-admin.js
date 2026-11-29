@@ -663,7 +663,8 @@
 		}
 
 		var canDelete = !item.excluded && !item.deleted && item.deletable &&
-			(item.usage_status === 'unused' || item.usage_status === 'orphan' || item.usage_status === 'missing');
+			(item.usage_status === 'unused' || item.usage_status === 'orphan' ||
+				item.usage_status === 'missing' || item.usage_status === 'used');
 		if (canDelete) {
 			actions += '<button type="button" class="button button-small wpmla-btn-danger wpmla-action-delete" data-id="' + item.id + '">' + esc(i18n.delete || 'Delete') + '</button>';
 		} else if (!item.deletable && !item.deleted) {

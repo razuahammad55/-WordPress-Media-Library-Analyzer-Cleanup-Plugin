@@ -296,6 +296,12 @@ class WPMLA_Text {
 			case 'delete_failed':
 				return __( 'The server could not delete this file.', 'wpmla' );
 
+			case 'unsafe_path':
+				return __( 'This path is outside the safe area of wp-content and can never be deleted.', 'wpmla' );
+
+			case 'needs_confirmation':
+				return __( 'Not deleted: tick the confirmation box for this file in the dialog.', 'wpmla' );
+
 			case 'blocked':
 				return __( 'Blocked by a safety check.', 'wpmla' );
 		}
@@ -314,8 +320,38 @@ class WPMLA_Text {
 		$params = is_array( $params ) ? $params : array();
 
 		switch ( $code ) {
+			case 'status_used':
+				return __( 'In use: this image is referenced on your site. Deleting it may cause missing images on the frontend — confirm to delete anyway.', 'wpmla' );
+
 			case 'medium_confidence':
 				return __( 'Medium confidence: only delete after checking this file yourself.', 'wpmla' );
+
+			case 'low_confidence':
+				return __( 'Low confidence: usage could not be fully verified — review and confirm to delete.', 'wpmla' );
+
+			case 'not_deletable':
+				return __( 'Located in a theme or plugin folder — deleting may affect site appearance. Confirm to delete anyway.', 'wpmla' );
+
+			case 'fresh_refs':
+				return sprintf(
+					/* translators: %s: source of the reference */
+					__( 'Re-check found a reference: %s. Deleting may break the frontend — confirm to delete anyway.', 'wpmla' ),
+					isset( $params['source'] ) ? $params['source'] : ''
+				);
+
+			case 'cached_refs':
+				return sprintf(
+					/* translators: %s: source of the reference */
+					__( 'Referenced by: %s. Deleting may break the frontend — confirm to delete anyway.', 'wpmla' ),
+					isset( $params['source'] ) ? $params['source'] : ''
+				);
+
+			case 'large_file':
+				return sprintf(
+					/* translators: %s: formatted file size */
+					__( 'Large file (%s): you are about to permanently delete a big file.', 'wpmla' ),
+					isset( $params['size'] ) ? $params['size'] : ''
+				);
 
 			case 'sibling_included':
 				return sprintf(

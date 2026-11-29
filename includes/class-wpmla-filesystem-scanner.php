@@ -395,6 +395,13 @@ class WPMLA_Filesystem_Scanner {
 				if ( '.' === $name[0] || $this->is_excluded_dir( $rel ) ) {
 					continue; // Hidden or excluded directory.
 				}
+				// Fast scan: plugin directories are skipped unless enabled —
+				// they are almost never part of the Media Library.
+				if ( ! WPMLA_Settings::get( 'scan_plugins' )
+					&& '' === $dir_rel
+					&& in_array( $name, array( 'plugins', 'mu-plugins' ), true ) ) {
+					continue;
+				}
 				if ( ! $this->is_safe_dir( $rel, $abs ) ) {
 					continue; // Escaping symlink or excessive depth.
 				}

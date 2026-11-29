@@ -62,11 +62,12 @@ class WPMLA_Cleanup {
 		// Pass 1: decide what can be deleted right now.
 		foreach ( $plan['items'] as $entry ) {
 			if ( ! $entry['eligible'] ) {
+				$has_blockers = ! empty( $entry['blockers'] );
 				$results[ $entry['id'] ] = array(
-					'id'      => $entry['id'],
-					'success' => false,
-					'error'   => 'blocked',
-					'blockers'=> $entry['blockers'],
+					'id'       => $entry['id'],
+					'success'  => false,
+					'error'    => $has_blockers ? 'blocked' : 'needs_confirmation',
+					'blockers' => $entry['blockers'],
 				);
 				continue;
 			}
@@ -194,7 +195,9 @@ class WPMLA_Cleanup {
 		if ( ! WPMLA_Paths::is_safe_rel_path( $rel ) ) {
 			return false;
 		}
-		if ( ! WPMLA_Paths::is_deletable_path( $rel ) ) {
+		// Security only: inside wp-content, never the backup folder.
+		// Theme/plugin locations are deletable after explicit confirmation.
+		if ( ! WPMLA_Paths::is_removable_path( $rel ) ) {
 			return false;
 		}
 
