@@ -59,7 +59,7 @@ class WPMLA_Settings {
 			// of the Media Library + wp-content; more types can be enabled.
 			'file_types'        => array( 'images' ),
 			'exclude_dirs'      => "cache\nwpmla-backups\nupgrade\nnode_modules\nlanguages",
-			'scan_plugins'      => 0,
+			'scan_plugins'      => 1,
 
 			// Engine. Larger batches = fewer round trips = faster scans.
 			'batch_size'        => 500,

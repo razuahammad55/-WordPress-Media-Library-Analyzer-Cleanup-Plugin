@@ -58,9 +58,11 @@ class WPMLA_Usage_Analyzer {
 		foreach ( (array) $rows as $row ) {
 			$cursor['after'] = (int) $row['ID'];
 
-			// Attachment rows describe themselves (guid/caption contain their
-			// own file URL) — extracting them would mark every file as used.
+			// Attachment rows describe themselves in title/guid — only
+			// their description/caption may reference OTHER media.
 			if ( 'attachment' === $row['post_type'] ) {
+				$this->extract_from_text( (string) $row['post_content'], $scan->id, 'content', 'post:' . $row['ID'], $refs );
+				$this->extract_from_text( (string) $row['post_excerpt'], $scan->id, 'content', 'post:' . $row['ID'], $refs );
 				continue;
 			}
 
@@ -68,17 +70,13 @@ class WPMLA_Usage_Analyzer {
 				$this->extract_from_text( (string) $row[ $field ], $scan->id, 'content', 'post:' . $row['ID'], $refs );
 			}
 
-			// Gutenberg galleries reference attachments via ids="1,2,3".
-			if ( ! empty( $row['post_content'] ) && preg_match_all( '/\bids=["\']?([\d,\s]+)["\']?/i', $row['post_content'], $m ) ) {
-				foreach ( $m[1] as $idlist ) {
-					foreach ( explode( ',', $idlist ) as $one_id ) {
-						$one_id = trim( $one_id );
-						if ( '' !== $one_id && ctype_digit( $one_id ) ) {
-							$ids[ (int) $one_id ] = true;
-							$id_map[ (int) $one_id ][] = 'content_block';
-						}
-					}
-				}
+			// Attachment ID references: legacy ids="1,2,3" markup plus JSON
+			// block/builder attributes ("ids":[1,2], "id":123 — Gutenberg,
+			// Elementor, …). IDs only resolve to real attachments, so noise
+			// is harmless; a false "used" is always safer than a false
+			// "unused".
+			if ( ! empty( $row['post_content'] ) ) {
+				$this->extract_id_refs_from_text( (string) $row['post_content'], $ids, $id_map, 'content_block' );
 			}
 		}
 
@@ -150,7 +148,12 @@ class WPMLA_Usage_Analyzer {
 			$meta_key   = (string) $row['meta_key'];
 			$meta_value = (string) $row['meta_value'];
 			$is_thumb   = ( '_thumbnail_id' === $meta_key );
-			$heuristic  = (bool) preg_match( '/thumbnail|image|logo|icon|avatar|gallery|photo|media|attachment|featured|file|header|background/i', $meta_key );
+			// Broad key heuristics + any *_id / *_ids key: builders store
+			// attachment IDs under arbitrary names (banner_id, cover_id, …).
+			$heuristic  = (bool) preg_match(
+				'/thumbnail|image|img|logo|icon|avatar|gallery|photo|pic|media|attachment|featured|file|header|background|banner|cover|hero|slide|wallpaper|brand|screenshot/i',
+				$meta_key
+			) || (bool) preg_match( '/_ids?$/i', $meta_key );
 
 			// Self-describing attachment metadata would reference its own file.
 			if ( in_array( $meta_key, $self_keys, true ) ) {
@@ -166,6 +169,19 @@ class WPMLA_Usage_Analyzer {
 					}
 				}
 				continue;
+			}
+
+			// JSON block/builder attributes in meta values ("ids":[…],
+			// "id":…) — Gutenberg/Elementor galleries etc.
+			$json_ids = array();
+			$json_map = array();
+			$this->extract_id_refs_from_text( $meta_value, $json_ids, $json_map, 'meta_json' );
+			foreach ( array_keys( $json_ids ) as $one_id ) {
+				$one_id = (int) $one_id;
+				if ( $one_id > 0 && $one_id !== (int) $row['post_id'] ) {
+					$ids[ $one_id ]      = true;
+					$id_map[ $one_id ][] = 'meta_json';
+				}
 			}
 
 			$row_refs = array();
@@ -292,6 +308,149 @@ class WPMLA_Usage_Analyzer {
 	 * @param array  $stats Current scan stats.
 	 * @return array
 	 */
+	/**
+	 * Pass 5: comments, term descriptions and user meta.
+	 *
+	 * The posts/meta/options/theme passes miss comment threads, category
+	 * descriptions and user-profile fields — all places where an image URL
+	 * can legitimately live (comment attachments, term art, avatars).
+	 * Runs as its own stage with a three-part cursor.
+	 *
+	 * @param array $scan  Scan row.
+	 * @param array $stats Scan stats.
+	 * @return array Batch result.
+	 */
+	public function extra_batch( $scan, $stats ) {
+		$limit = max( 10, min( 500, (int) WPMLA_Settings::get( 'batch_size' ) ) );
+		$cursor = $this->decode_cursor(
+			$scan,
+			array(
+				'part'  => 'comments',
+				'after' => 0,
+			)
+		);
+		if ( ! isset( $cursor['part'] ) || ! in_array( $cursor['part'], array( 'comments', 'terms', 'usermeta' ), true ) ) {
+			$cursor = array(
+				'part'  => 'comments',
+				'after' => 0,
+			);
+		}
+		if ( ! isset( $cursor['after'] ) ) {
+			$cursor['after'] = 0;
+		}
+
+		$this->start_budget();
+
+		global $wpdb;
+		$parts    = array( 'comments', 'terms', 'usermeta' );
+		$part     = $cursor['part'];
+		$part_idx = array_search( $part, $parts, true );
+		$max_key  = 'comments' === $part
+			? 'max_comment_id'
+			: ( 'terms' === $part ? 'max_termtax_id' : 'max_umeta_id' );
+
+		if ( ! isset( $stats[ $max_key ] ) ) {
+			if ( 'comments' === $part ) {
+				$stats[ $max_key ] = (int) $wpdb->get_var( 'SELECT MAX(comment_ID) FROM ' . $wpdb->comments );
+			} elseif ( 'terms' === $part ) {
+				$stats[ $max_key ] = (int) $wpdb->get_var( 'SELECT MAX(term_taxonomy_id) FROM ' . $wpdb->term_taxonomy );
+			} else {
+				$stats[ $max_key ] = (int) $wpdb->get_var( 'SELECT MAX(umeta_id) FROM ' . $wpdb->usermeta );
+			}
+		}
+
+		$rows = array();
+		if ( 'comments' === $part ) {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT comment_ID, comment_content FROM ' . $wpdb->comments . ' WHERE comment_ID > %d ORDER BY comment_ID ASC LIMIT %d',
+					(int) $cursor['after'],
+					(int) $limit
+				),
+				ARRAY_A
+			);
+		} elseif ( 'terms' === $part ) {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT term_taxonomy_id, description FROM ' . $wpdb->term_taxonomy . ' WHERE term_taxonomy_id > %d ORDER BY term_taxonomy_id ASC LIMIT %d',
+					(int) $cursor['after'],
+					(int) $limit
+				),
+				ARRAY_A
+			);
+		} else {
+			$conds = array();
+			foreach ( WPMLA_Settings::all_extensions() as $ext ) {
+				$conds[] = $wpdb->prepare( 'meta_value LIKE %s', '%.' . $ext . '%' );
+			}
+			$conds[] = $wpdb->prepare( 'meta_value LIKE %s', '%uploads/%' );
+			$conds_sql = implode( ' OR ', $conds );
+			$rows      = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT umeta_id, meta_key, meta_value FROM ' . $wpdb->usermeta . " WHERE umeta_id > %d AND ({$conds_sql}) ORDER BY umeta_id ASC LIMIT %d",
+					(int) $cursor['after'],
+					(int) $limit
+				),
+				ARRAY_A
+			);
+		}
+
+		$refs   = array();
+		$ids    = array();
+		$id_map = array();
+		$done   = false;
+
+		foreach ( (array) $rows as $row ) {
+			if ( 'comments' === $part ) {
+				$cursor['after'] = (int) $row['comment_ID'];
+				$this->extract_from_text( (string) $row['comment_content'], $scan->id, 'content', 'comment:' . $row['comment_ID'], $refs );
+			} elseif ( 'terms' === $part ) {
+				$cursor['after'] = (int) $row['term_taxonomy_id'];
+				$this->extract_from_text( (string) $row['description'], $scan->id, 'content', 'term:' . $row['term_taxonomy_id'], $refs );
+			} else {
+				$cursor['after'] = (int) $row['umeta_id'];
+				$value           = (string) $row['meta_value'];
+				$this->extract_from_text( $value, $scan->id, 'meta', 'usermeta:' . $row['meta_key'], $refs );
+				$this->extract_id_refs_from_text( $value, $ids, $id_map, 'usermeta_id' );
+			}
+		}
+
+		$batch_done = count( $rows ) < $limit;
+		$raw_after  = (int) $cursor['after'];
+		if ( $batch_done ) {
+			$next = isset( $parts[ $part_idx + 1 ] ) ? $parts[ $part_idx + 1 ] : null;
+			if ( null === $next ) {
+				$done = true;
+			} else {
+				// Advance to the next part on the following tick.
+				$cursor = array(
+					'part'  => $next,
+					'after' => 0,
+				);
+			}
+		}
+
+		if ( $ids ) {
+			$this->insert_id_refs( $scan->id, array_keys( $ids ), $refs, $id_map );
+		}
+		WPMLA_Store::instance()->insert_refs( $refs );
+
+		$max       = max( 1, (int) $stats[ $max_key ] );
+		$part_prog = $done ? 1.0 : min( 1.0, $raw_after / $max );
+		// Advancing to the next part completes the current one.
+		if ( ! $done && $batch_done ) {
+			$part_prog = 1.0;
+		}
+		$progress = ( $part_idx + $part_prog ) / count( $parts );
+
+		return array(
+			'done'     => $done,
+			'cursor'   => $cursor,
+			'stats'    => $stats,
+			'progress' => min( 1.0, $progress ),
+		);
+	}
+
 	public function theme_batch( $scan, $stats ) {
 		$cursor = $this->decode_cursor( $scan, array( 'built' => 0, 'files' => array(), 'idx' => 0, 'truncated' => 0 ) );
 		$limit  = max( 5, min( 500, (int) ceil( WPMLA_Settings::get( 'batch_size' ) / 2 ) ) );
@@ -369,6 +528,53 @@ class WPMLA_Usage_Analyzer {
 	 * @param array  $refs    Rows (by reference).
 	 * @return void
 	 */
+	/**
+	 * Pull attachment-ID references out of markup and JSON blobs.
+	 *
+	 * Covers legacy ids="1,2,3" attributes plus JSON block/builder
+	 * attributes ("ids":[1,2], "id":123) used by Gutenberg, Elementor and
+	 * friends. IDs only ever resolve to real attachments, so over-capture
+	 * is harmless — a false "used" beats a false "unused".
+	 *
+	 * @param string $text   Haystack.
+	 * @param array  $ids    Collected IDs (keys) — by reference.
+	 * @param array  $id_map ID => list of ref types wanted — by reference.
+	 * @param string $source Ref source label.
+	 */
+	private function extract_id_refs_from_text( $text, &$ids, &$id_map, $source ) {
+		$text = (string) $text;
+		if ( '' === $text ) {
+			return;
+		}
+		if ( strlen( $text ) > 600000 ) {
+			$text = substr( $text, 0, 600000 );
+		}
+
+		$patterns = array(
+			'/\bids\s*=\s*["\']?([\d,\s]+)["\']?/i',
+			'/"ids"\s*:\s*\[([0-9,\s]+)\]/i',
+			'/"id"\s*:\s*(\d+)/i',
+		);
+
+		foreach ( $patterns as $pattern ) {
+			if ( ! preg_match_all( $pattern, $text, $matches ) ) {
+				continue;
+			}
+			foreach ( $matches[1] as $chunk ) {
+				foreach ( preg_split( '/[,\s]+/', trim( (string) $chunk ) ) as $one_id ) {
+					if ( '' === $one_id || ! ctype_digit( $one_id ) ) {
+						continue;
+					}
+					$one_id = (int) $one_id;
+					if ( $one_id > 0 ) {
+						$ids[ $one_id ]      = true;
+						$id_map[ $one_id ][] = $source;
+					}
+				}
+			}
+		}
+	}
+
 	private function extract_from_text( $text, $scan_id, $type, $source, &$refs ) {
 		if ( '' === $text || null === $text ) {
 			return;
@@ -564,7 +770,12 @@ class WPMLA_Usage_Analyzer {
 				if ( is_link( $abs ) ) {
 					continue; // No symlinked directories in the reference walk.
 				}
-				$this->walk_files( $abs, $base_rel, $extensions, $files, $max, $depth + 1, $excluded );
+				// Extend the wp-content-relative base so nested files keep
+				// their real path (plugins/sampleplugin/…, themes/x/…).
+				$child_base = ( null !== $base_rel )
+					? trim( $base_rel . '/' . $entry, '/' )
+					: null;
+				$this->walk_files( $abs, $child_base, $extensions, $files, $max, $depth + 1, $excluded );
 				continue;
 			}
 

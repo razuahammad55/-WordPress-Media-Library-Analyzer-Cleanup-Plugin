@@ -25,6 +25,7 @@ class WPMLA_Scan_Runner {
 		'refs_posts',
 		'refs_meta',
 		'refs_options',
+		'refs_extra',
 		'refs_theme',
 		'classify',
 		'finalize',
@@ -38,11 +39,12 @@ class WPMLA_Scan_Runner {
 	const WEIGHTS = array(
 		'index_attachments' => 0.05,
 		'counting'          => 0.05,
-		'fs'                => 0.30,
+		'fs'                => 0.27,
 		'verify_missing'    => 0.10,
-		'refs_posts'        => 0.15,
+		'refs_posts'        => 0.13,
 		'refs_meta'         => 0.12,
 		'refs_options'      => 0.04,
+		'refs_extra'        => 0.05,
 		'refs_theme'        => 0.06,
 		'classify'          => 0.10,
 		'finalize'          => 0.03,
@@ -129,6 +131,10 @@ class WPMLA_Scan_Runner {
 
 				case 'refs_options':
 					$result = self::usage()->options_batch( $scan, $stats );
+					break;
+
+				case 'refs_extra':
+					$result = self::usage()->extra_batch( $scan, $stats );
 					break;
 
 				case 'refs_theme':
@@ -419,6 +425,7 @@ class WPMLA_Scan_Runner {
 			'refs_posts'        => __( 'Checking posts & pages…', 'wpmla' ),
 			'refs_meta'         => __( 'Checking metadata…', 'wpmla' ),
 			'refs_options'      => __( 'Checking options & widgets…', 'wpmla' ),
+			'refs_extra'        => __( 'Checking comments, terms & users…', 'wpmla' ),
 			'refs_theme'        => __( 'Checking theme files…', 'wpmla' ),
 			'classify'          => __( 'Classifying results…', 'wpmla' ),
 			'finalize'          => __( 'Finalising…', 'wpmla' ),
@@ -464,6 +471,12 @@ class WPMLA_Scan_Runner {
 					'stack'  => array( '' ),
 					'dir'    => null,
 					'offset' => 0,
+				);
+
+			case 'refs_extra':
+				return array(
+					'part'  => 'comments',
+					'after' => 0,
 				);
 
 			case 'refs_theme':

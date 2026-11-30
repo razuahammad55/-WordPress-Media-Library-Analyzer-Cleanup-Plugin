@@ -395,10 +395,11 @@ class WPMLA_Filesystem_Scanner {
 				if ( '.' === $name[0] || $this->is_excluded_dir( $rel ) ) {
 					continue; // Hidden or excluded directory.
 				}
-				// Fast scan: plugin directories are skipped unless enabled —
-				// they are almost never part of the Media Library.
-				if ( ! WPMLA_Settings::get( 'scan_plugins' )
-					&& '' === $dir_rel
+				// Plugin directories are NEVER listed as media candidates:
+				// plugin-bundled assets are not Media Library material and
+				// must never appear in a delete list. (Plugin CODE is still
+				// searched for references — see scan_plugins setting.)
+				if ( '' === $dir_rel
 					&& in_array( $name, array( 'plugins', 'mu-plugins' ), true ) ) {
 					continue;
 				}

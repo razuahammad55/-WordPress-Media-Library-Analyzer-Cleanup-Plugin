@@ -367,6 +367,36 @@ class WPMLA_Safety {
 			$hits[] = sprintf( __( 'option "%s"', 'wpmla' ), $option );
 		}
 
+		$comment_id = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT comment_ID FROM ' . $wpdb->comments . ' WHERE comment_content LIKE %s LIMIT 1',
+				$like
+			)
+		);
+		if ( $comment_id ) {
+			$hits[] = sprintf( __( 'comment #%s', 'wpmla' ), $comment_id );
+		}
+
+		$term_id = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT term_taxonomy_id FROM ' . $wpdb->term_taxonomy . ' WHERE description LIKE %s LIMIT 1',
+				$like
+			)
+		);
+		if ( $term_id ) {
+			$hits[] = sprintf( __( 'term #%s', 'wpmla' ), $term_id );
+		}
+
+		$umeta_id = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT umeta_id FROM ' . $wpdb->usermeta . ' WHERE meta_value LIKE %s LIMIT 1',
+				$like
+			)
+		);
+		if ( $umeta_id ) {
+			$hits[] = sprintf( __( 'user profile field #%s', 'wpmla' ), $umeta_id );
+		}
+
 		if ( $item->attachment_id ) {
 			$thumb_post = $wpdb->get_var(
 				$wpdb->prepare(
@@ -376,6 +406,26 @@ class WPMLA_Safety {
 			);
 			if ( $thumb_post ) {
 				$hits[] = sprintf( __( 'featured image on post #%s', 'wpmla' ), $thumb_post );
+			}
+
+			// Any *_id / *_ids meta holding this attachment (banner_id, …).
+			$id_str = (string) (int) $item->attachment_id;
+			$id_post = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT post_id FROM {$wpdb->postmeta}
+					WHERE post_id <> %d AND meta_key <> '_thumbnail_id'
+					AND (meta_key LIKE '%%_id' OR meta_key LIKE '%%_ids')
+					AND (meta_value = %s OR meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s)
+					LIMIT 1",
+					$own_id,
+					$id_str,
+					$id_str . ',%',
+					'%,' . $id_str,
+					'%,' . $id_str . ',%'
+				)
+			);
+			if ( $id_post ) {
+				$hits[] = sprintf( __( 'image ID on post #%s', 'wpmla' ), $id_post );
 			}
 		}
 
