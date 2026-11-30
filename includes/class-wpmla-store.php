@@ -614,6 +614,27 @@ class WPMLA_Store {
 	 * @param string $file_name File name.
 	 * @return object|null
 	 */
+	/**
+	 * Any derivative of this base file already marked used?
+	 *
+	 * @param int    $scan_id    Scan ID.
+	 * @param string $base_name  Base file name.
+	 * @return string|null Derivative file name, or null.
+	 */
+	public function find_used_derivative( $scan_id, $base_name ) {
+		global $wpdb;
+
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT file_name FROM {$wpdb->prefix}wpmla_items
+				WHERE scan_id = %d AND is_derivative = 1 AND base_name = %s AND usage_status = 'used'
+				LIMIT 1",
+				(int) $scan_id,
+				(string) $base_name
+			)
+		);
+	}
+
 	public function find_item_by_name( $scan_id, $file_name ) {
 		global $wpdb;
 

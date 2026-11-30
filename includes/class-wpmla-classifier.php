@@ -20,7 +20,7 @@ class WPMLA_Classifier {
 	 *
 	 * @var string[]
 	 */
-	private $exact_types = array( 'featured', 'meta_id', 'parent', 'attachment_link', 'content_block' );
+	private $exact_types = array( 'featured', 'meta_id', 'parent', 'attachment_link', 'content_block', 'meta_json', 'usermeta_id' );
 
 	/**
 	 * Classifies a batch of pending items.
@@ -96,6 +96,44 @@ class WPMLA_Classifier {
 		if ( $item->is_derivative && $item->base_name ) {
 			$base = $store->find_item_by_name( $scan->id, $item->base_name );
 
+			// A directly-referenced thumbnail keeps its base alive too:
+			// srcset URLs point at the derivative, but deleting the original
+			// would break the media record and regeneration.
+			$own_refs    = $store->refs_for_file( $scan->id, $item->file_name );
+			$own_verdict = $this->resolve_refs( $item, $own_refs );
+
+			if ( $own_verdict['used'] ) {
+				if ( $base && (int) $base->id !== (int) $item->id && 'used' !== $base->usage_status ) {
+					$base_reasons = json_decode( (string) $base->reasons, true );
+					$base_reasons = is_array( $base_reasons ) ? $base_reasons : array();
+					$base_reasons[] = array(
+						'code'   => 'used_via_derivative',
+						'params' => array( 'derivative' => $item->file_name ),
+					);
+					$store->update_item(
+						$base->id,
+						array(
+							'usage_status' => 'used',
+							'confidence'   => '',
+							'reasons'      => array_slice( $base_reasons, 0, 8 ),
+						)
+					);
+				}
+
+				$reasons   = array_merge( $reasons, $own_verdict['reasons'] );
+				$reasons[] = array(
+					'code'   => 'derivative',
+					'params' => array( 'base' => $item->base_name ),
+				);
+
+				return array(
+					'usage_status' => 'used',
+					'confidence'   => '',
+					'reasons'      => array_slice( $reasons, 0, 8 ),
+					'is_oversized' => (int) $item->is_oversized,
+				);
+			}
+
 			if ( $base && (int) $base->id !== (int) $item->id && 'pending' !== $base->usage_status ) {
 				$reasons[] = array(
 					'code'   => 'derivative',
@@ -109,11 +147,16 @@ class WPMLA_Classifier {
 				);
 			}
 
+			// Base still queued: stay pending so the batch retries us later.
+			if ( $base && (int) $base->id !== (int) $item->id ) {
+				return null;
+			}
+
 			// Base not present in the results: it was excluded, disabled or missing.
 			$reasons[] = array(
 				'code'   => 'derivative_unverified',
 				'params' => array( 'base' => $item->base_name ),
-			);
+				);
 			return array(
 				'usage_status' => 'orphan',
 				'confidence'   => 'medium',
@@ -128,6 +171,20 @@ class WPMLA_Classifier {
 		$used         = $verdict['used'];
 		$used_reasons = $verdict['reasons'];
 		$cap_medium   = $verdict['cap_medium'];
+
+		// A used derivative keeps its base file (srcset originals, regeneration).
+		if ( ! $used && ! $item->is_derivative ) {
+			$used_deriv = $store->find_used_derivative( $scan->id, $item->file_name );
+			if ( $used_deriv ) {
+				$used         = true;
+				$used_reasons = array(
+					array(
+						'code'   => 'used_via_derivative',
+						'params' => array( 'derivative' => $used_deriv ),
+					),
+				);
+			}
+		}
 
 		// Display heuristic: known usage + far wider than the content column.
 		$this->maybe_flag_display( $item, $used, $reasons );
@@ -332,6 +389,8 @@ class WPMLA_Classifier {
 			'parent'        => 'used_parent',
 			'attachment_link'=> 'used_link',
 			'content_block' => 'used_content',
+			'meta_json'     => 'used_meta',
+			'usermeta_id'   => 'used_meta',
 			'content'       => 'used_content',
 			'meta'          => 'used_meta',
 			'options'       => 'used_options',
@@ -383,6 +442,30 @@ class WPMLA_Classifier {
 		}
 		if ( 'parent' === $type ) {
 			return __( 'parent attachment', 'wpmla' );
+		}
+		if ( 'meta_json' === $type || 'usermeta_id' === $type ) {
+			return __( 'image ID reference', 'wpmla' );
+		}
+		if ( 0 === strpos( $source, 'comment:' ) ) {
+			return sprintf(
+				/* translators: %s: comment ID */
+				__( 'comment #%s', 'wpmla' ),
+				substr( $source, strlen( 'comment:' ) )
+			);
+		}
+		if ( 0 === strpos( $source, 'term:' ) ) {
+			return sprintf(
+				/* translators: %s: term ID */
+				__( 'term #%s', 'wpmla' ),
+				substr( $source, strlen( 'term:' ) )
+			);
+		}
+		if ( 0 === strpos( $source, 'usermeta:' ) ) {
+			return sprintf(
+				/* translators: %s: user meta key */
+				__( 'user field "%s"', 'wpmla' ),
+				substr( $source, strlen( 'usermeta:' ) )
+			);
 		}
 		if ( 0 === strpos( $source, 'post:' ) ) {
 			return sprintf(
